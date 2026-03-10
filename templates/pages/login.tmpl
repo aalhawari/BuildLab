@@ -1,0 +1,35 @@
+{{ define "content" }}
+<div class="grid min-h-[75vh] gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+  <section class="rounded-[2rem] bg-gradient-to-br from-ink via-slate-800 to-brand p-10 text-white shadow-card">
+    <p class="text-sm uppercase tracking-[0.35em] text-slate-300">BuildLab</p>
+    <h2 class="mt-6 max-w-xl text-4xl font-semibold leading-tight">Organize student teamwork in one focused collaboration workspace.</h2>
+    <p class="mt-5 max-w-xl text-base text-slate-200">Create projects, share files, post updates, manage tasks, and collaborate in real time with a SaaS-style interface built for academic teams.</p>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2">
+      <div class="rounded-3xl bg-white/10 p-5 backdrop-blur">
+        <p class="text-sm text-slate-300">Project Workspaces</p>
+        <p class="mt-2 text-xl font-semibold">Files, chat, progress, and timelines</p>
+      </div>
+      <div class="rounded-3xl bg-white/10 p-5 backdrop-blur">
+        <p class="text-sm text-slate-300">Secure Access</p>
+        <p class="mt-2 text-xl font-semibold">Admin-managed accounts with bcrypt auth</p>
+      </div>
+    </div>
+  </section>
+  <section class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
+    <h2 class="text-3xl font-semibold tracking-tight text-slate-900">Welcome back</h2>
+    <p class="mt-2 text-sm text-slate-500">Sign in with the student or admin account assigned to you.</p>
+    <form action="/login" method="post" class="mt-8 space-y-5">
+      <div>
+        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email</label>
+        <input id="email" name="email" type="email" required class="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10">
+      </div>
+      <div>
+        <label for="password" class="mb-2 block text-sm font-medium text-slate-700">Password</label>
+        <input id="password" name="password" type="password" required class="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10">
+      </div>
+      <button class="w-full rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">Log In to BuildLab</button>
+    </form>
+    <p class="mt-6 text-sm text-slate-500">Need context first? Visit the <a class="font-medium text-brand" href="/about">About page</a>.</p>
+  </section>
+</div>
+{{ end }}

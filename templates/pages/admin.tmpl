@@ -1,0 +1,90 @@
+{{ define "content" }}
+<div class="space-y-8">
+  <section class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-card">
+      <h2 class="text-2xl font-semibold tracking-tight">Create student account</h2>
+      <p class="mt-2 text-sm text-slate-500">Only the administrator can provision student accounts and initial passwords.</p>
+      <form action="/admin/students" method="post" class="mt-6 space-y-4">
+        <input name="email" type="email" required placeholder="student@school.edu" class="w-full rounded-2xl border border-slate-200 px-4 py-3">
+        <input name="password" type="password" required placeholder="Initial password" class="w-full rounded-2xl border border-slate-200 px-4 py-3">
+        <button class="w-full rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-white">Add Student</button>
+      </form>
+    </div>
+    <div class="grid gap-4 md:grid-cols-3">
+      {{ template "stat-card" (dict "Label" "Students" "Value" (len .Students)) }}
+      {{ template "stat-card" (dict "Label" "Projects" "Value" (len .Projects)) }}
+      {{ template "stat-card" (dict "Label" "Activity Logs" "Value" (len .Logs)) }}
+    </div>
+  </section>
+
+  <section class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-card">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold tracking-tight">Student directory</h2>
+        <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">{{ len .Students }} accounts</span>
+      </div>
+      <div class="mt-6 space-y-4">
+        {{ range .Students }}
+        <div class="rounded-3xl border border-slate-200 p-5">
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p class="text-lg font-semibold text-slate-900">{{ .Email }}</p>
+              <p class="mt-1 text-sm text-slate-500">Created {{ .CreatedAt.Format "02 Jan 2006 15:04" }}</p>
+              {{ if .MustChangePassword }}
+              <p class="mt-2 inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">Password reset required</p>
+              {{ end }}
+            </div>
+            <div class="flex flex-col gap-3 md:flex-row">
+              <form action="/admin/students/{{ .ID }}/reset-password" method="post" class="flex gap-2">
+                <input name="password" type="password" required placeholder="New temp password" class="rounded-2xl border border-slate-200 px-3 py-2 text-sm">
+                <button class="rounded-2xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">Reset</button>
+              </form>
+              <form action="/admin/students/{{ .ID }}/delete" method="post">
+                <button class="rounded-2xl border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-600">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {{ else }}
+        <p class="text-sm text-slate-500">No students created yet.</p>
+        {{ end }}
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-card">
+        <h2 class="text-2xl font-semibold tracking-tight">All projects</h2>
+        <div class="mt-4 space-y-3">
+          {{ range .Projects }}
+          <a href="/projects/{{ .ID }}" class="block rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-brand hover:bg-white">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="font-semibold text-slate-900">{{ .Name }}</p>
+                <p class="text-sm text-slate-500">{{ .Description }}</p>
+              </div>
+              <span class="text-sm font-semibold text-brand">{{ .Progress }}%</span>
+            </div>
+          </a>
+          {{ else }}
+          <p class="text-sm text-slate-500">No projects found.</p>
+          {{ end }}
+        </div>
+      </div>
+      <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-card">
+        <h2 class="text-2xl font-semibold tracking-tight">Activity logs</h2>
+        <div class="mt-4 space-y-4">
+          {{ range .Logs }}
+          <div class="border-l-2 border-slate-200 pl-4">
+            <p class="text-sm font-semibold text-slate-800">{{ .ActorEmail }}</p>
+            <p class="text-sm text-slate-600">{{ .Action }} • {{ .Details }}</p>
+            <p class="text-xs text-slate-400">{{ .CreatedAt.Format "02 Jan 15:04" }}</p>
+          </div>
+          {{ else }}
+          <p class="text-sm text-slate-500">No activity yet.</p>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{{ end }}

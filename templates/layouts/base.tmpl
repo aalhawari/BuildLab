@@ -1,0 +1,73 @@
+{{ define "base" }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ .Title }} | BuildLab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0f172a',
+            brand: '#0f766e',
+            accent: '#f59e0b'
+          },
+          boxShadow: {
+            card: '0 20px 45px rgba(15, 23, 42, 0.08)'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900">
+  <div class="flex min-h-screen">
+    {{ if .CurrentUser }}
+    <aside class="hidden w-72 shrink-0 border-r border-slate-200 bg-ink px-6 py-8 text-white lg:flex lg:flex-col">
+      <a href="/dashboard" class="mb-8 text-2xl font-semibold tracking-tight">BuildLab</a>
+      <nav class="space-y-2 text-sm">
+        <a href="/dashboard" class="flex items-center rounded-2xl px-4 py-3 transition hover:bg-white/10 {{ if eq .Path "/dashboard" }}bg-white/10{{ end }}">Dashboard</a>
+        {{ if eq .CurrentUser.Role "admin" }}
+        <a href="/admin" class="flex items-center rounded-2xl px-4 py-3 transition hover:bg-white/10 {{ if eq .Path "/admin" }}bg-white/10{{ end }}">Admin Panel</a>
+        {{ end }}
+        <a href="/about" class="flex items-center rounded-2xl px-4 py-3 transition hover:bg-white/10 {{ if eq .Path "/about" }}bg-white/10{{ end }}">About</a>
+      </nav>
+      <div class="mt-auto rounded-3xl bg-white/10 p-5">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-300">Signed In</p>
+        <p class="mt-2 text-sm font-medium">{{ .CurrentUser.Email }}</p>
+        <p class="text-sm text-slate-300">{{ .CurrentUser.Role }}</p>
+        <form method="post" action="/logout" class="mt-4">
+          <button class="w-full rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-ink">Log out</button>
+        </form>
+      </div>
+    </aside>
+    {{ end }}
+    <main class="flex-1">
+      <header class="border-b border-slate-200 bg-white/80 backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <div>
+            <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Student Collaboration Platform</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ .Title }}</h1>
+          </div>
+          <a href="/about" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">About</a>
+        </div>
+      </header>
+      <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {{ if .Message }}
+        <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ .Message }}</div>
+        {{ end }}
+        {{ if .Error }}
+        <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ .Error }}</div>
+        {{ end }}
+        {{ template "content" . }}
+      </div>
+    </main>
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
+{{ end }}
