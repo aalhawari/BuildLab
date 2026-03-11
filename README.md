@@ -1,77 +1,82 @@
+![Go](https://img.shields.io/badge/Go-Backend-blue)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
+![Render](https://img.shields.io/badge/Hosted%20on-Render-purple)
 # BuildLab
 
-BuildLab is a full-stack student project collaboration platform built with Go, Gin, PostgreSQL, Tailwind CSS, and WebSockets.
+BuildLab is a collaborative workspace platform designed for students to work together on projects, share resources, and communicate in real time.
 
-## Features
+Created by **Ahmad Al Hawari**, BuildLab was developed as an experimental platform to explore shared digital workspaces and collaborative learning environments.
 
-- Admin-controlled student accounts with bcrypt password hashing
-- Session-cookie authentication
-- Student dashboard and admin panel
-- Project workspaces with tasks, updates, comments, progress tracking, files, and team invites
-- Drag-and-drop uploads for documents, images, and video
-- Live project chat and activity/progress updates via WebSockets
-- Activity logs and moderation-oriented file deletion
+🌐 **Live Platform:**  
+https://buildlab-4nb9.onrender.com/
 
-## Project Structure
+---
 
-```text
-cmd/server              Application entrypoint
-internal/app            Server bootstrap
-internal/config         Environment configuration
-internal/database       PostgreSQL access layer and schema bootstrap
-internal/handlers       Route handlers
-internal/middleware     Session and role middleware
-internal/models         Domain models
-internal/realtime       WebSocket hub
-internal/routes         Route registration
-internal/templates      Template renderer
-templates               Layouts, pages, and components
-static                  CSS and JavaScript assets
-uploads                 Uploaded files
-```
+# Overview
 
-## Local Setup
+BuildLab provides a centralized environment where students can collaborate on projects, upload resources, and communicate through an integrated workspace.
 
-1. Create a PostgreSQL database named `buildlab`.
-2. Set environment variables if you want to override defaults:
-   - `DATABASE_URL`
-   - `SESSION_SECRET`
-   - `ADMIN_EMAIL`
-   - `ADMIN_PASSWORD`
-   - `MAX_UPLOAD_SIZE`
-3. Install dependencies:
+The platform focuses on simplifying group collaboration for academic and personal projects.
 
-```bash
-go mod tidy
-```
+---
 
-4. Run the server:
+# Features
 
-```bash
-go run ./cmd/server
-```
+- User authentication system
+- Project-based workspaces
+- File and media uploads
+- Real-time communication between project members
+- Shared project progress tracking
+- Admin-controlled user management
+- Clean and responsive user interface
 
-5. Open [http://localhost:8080/login](http://localhost:8080/login)
+---
 
-The first admin account is seeded automatically if no admin exists.
+# Tech Stack
 
-## Deploy on Render
+### Backend
+- Go
+- Go Templates
+- REST-style architecture
 
-1. Push this project to GitHub.
-2. In Render, click `New` then `Blueprint`.
-3. Connect the GitHub repo that contains this project.
-4. Keep the default blueprint file path `render.yaml`.
-5. Render will create these resources from [render.yaml](./render.yaml):
-   - a Go web service
-   - a managed PostgreSQL database
-   - a persistent disk mounted at `/var/data`
-6. Before the first deploy finishes, open the new web service settings and set `ADMIN_PASSWORD` to a secure value.
-7. Wait for the database and web service deploys to finish.
-8. Open the service URL from Render.
-9. Log in with `ADMIN_EMAIL` and the `ADMIN_PASSWORD` you set.
+### Frontend
+- JavaScript
+- HTML5
+- CSS3
 
-Notes:
-- The app automatically uses Render's `PORT` variable.
-- Uploads are stored in `/var/data/uploads`, which is preserved by the mounted disk.
-- Render's filesystem is ephemeral by default, so the persistent disk is important if you want uploaded files to survive redeploys.
-- WebSockets are supported, so live chat and realtime progress updates should work online.
+### Infrastructure
+- Render (hosting platform)
+- PostgreSQL database
+
+---
+
+# Purpose
+
+BuildLab was created as an experimental platform to explore collaborative software environments for students and small teams.
+
+The project focuses on understanding:
+
+- backend architecture
+- collaborative workflow systems
+- modern web application design
+- full-stack development with Go
+
+---
+
+# Future Improvements
+
+- Real-time collaboration tools
+- Notification system
+- Project activity timeline
+- Role-based access permissions
+- Improved UI and mobile support
+- Advanced file storage integration
+
+---
+
+# Author
+
+**Ahmad Al Hawari**  
+University student exploring collaborative software platforms and full-stack development.
+
+---
