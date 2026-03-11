@@ -14,6 +14,8 @@ type Config struct {
 	UploadDir     string
 	MaxUploadSize int64
 	CookieSecure  bool
+	OpenAIAPIKey  string
+	OpenAIModel   string
 }
 
 func Load() Config {
@@ -32,6 +34,8 @@ func Load() Config {
 		UploadDir:     env("UPLOAD_DIR", "uploads"),
 		MaxUploadSize: envInt64("MAX_UPLOAD_SIZE", 50<<20),
 		CookieSecure:  env("COOKIE_SECURE", "false") == "true",
+		OpenAIAPIKey:  env("OPENAI_API_KEY", ""),
+		OpenAIModel:   env("OPENAI_MODEL", "gpt-4.1-mini"),
 	}
 }
 

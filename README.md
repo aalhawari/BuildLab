@@ -1,82 +1,53 @@
-![Go](https://img.shields.io/badge/Go-Backend-blue)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
-![Render](https://img.shields.io/badge/Hosted%20on-Render-purple)
 # BuildLab
 
-BuildLab is a collaborative workspace platform designed for students to work together on projects, share resources, and communicate in real time.
+BuildLab is a full-stack student project collaboration platform built with Go, Gin, PostgreSQL, Tailwind CSS, WebSockets, and optional OpenAI-powered project assistance.
 
-Created by **Ahmad Al Hawari**, BuildLab was developed as an experimental platform to explore shared digital workspaces and collaborative learning environments.
+## Features
 
-🌐 **Live Platform:**  
-https://buildlab-4nb9.onrender.com/
+- Admin-controlled student accounts with bcrypt password hashing
+- Session-cookie authentication
+- Project workspaces with roles: owner, manager, and member
+- Kanban-style task board with progress tracking, due dates, and project status
+- Notifications for project activity
+- File sharing with previews for images, PDFs, and video
+- Live project chat and realtime progress updates via WebSockets
+- BuildLab AI chat plus AI-generated project insights when `OPENAI_API_KEY` is configured
+- Activity logs and moderation-oriented file deletion
 
----
+## Local Setup
 
-# Overview
+1. Create a PostgreSQL database named `buildlab`.
+2. Copy `.env.example` values into your environment and set at least:
+   - `DATABASE_URL`
+   - `SESSION_SECRET`
+   - `ADMIN_EMAIL`
+   - `ADMIN_PASSWORD`
+3. Optional AI env vars:
+   - `OPENAI_API_KEY`
+   - `OPENAI_MODEL`
+4. Install dependencies:
 
-BuildLab provides a centralized environment where students can collaborate on projects, upload resources, and communicate through an integrated workspace.
+```bash
+go mod tidy
+```
 
-The platform focuses on simplifying group collaboration for academic and personal projects.
+5. Run the server:
 
----
+```bash
+go run ./cmd/server
+```
 
-# Features
+6. Open [http://localhost:8080/login](http://localhost:8080/login)
 
-- User authentication system
-- Project-based workspaces
-- File and media uploads
-- Real-time communication between project members
-- Shared project progress tracking
-- Admin-controlled user management
-- Clean and responsive user interface
+## Deploy on Render
 
----
+1. Push this project to GitHub.
+2. In Render, create a Blueprint from the repo.
+3. Set `ADMIN_PASSWORD` in the Render web service.
+4. If you want AI enabled, set `OPENAI_API_KEY` too.
+5. Redeploy and log in.
 
-# Tech Stack
-
-### Backend
-- Go
-- Go Templates
-- REST-style architecture
-
-### Frontend
-- JavaScript
-- HTML5
-- CSS3
-
-### Infrastructure
-- Render (hosting platform)
-- PostgreSQL database
-
----
-
-# Purpose
-
-BuildLab was created as an experimental platform to explore collaborative software environments for students and small teams.
-
-The project focuses on understanding:
-
-- backend architecture
-- collaborative workflow systems
-- modern web application design
-- full-stack development with Go
-
----
-
-# Future Improvements
-
-- Real-time collaboration tools
-- Notification system
-- Project activity timeline
-- Role-based access permissions
-- Improved UI and mobile support
-- Advanced file storage integration
-
----
-
-# Author
-
-**Ahmad Al Hawari**  
-University student exploring collaborative software platforms and full-stack development.
-
----
+Notes:
+- The app automatically uses Render's `PORT` variable.
+- Free-tier Render keeps uploads on ephemeral storage, so uploaded files may disappear after redeploys.
+- If you pasted an OpenAI key into chat, rotate it and put the new key into Render instead of storing it in code.

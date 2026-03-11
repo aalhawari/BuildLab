@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"buildlab/internal/ai"
 	"buildlab/internal/config"
 	"buildlab/internal/database"
 	"buildlab/internal/handlers"
@@ -60,6 +61,7 @@ func NewServer() (*Server, error) {
 		Store:       store,
 		Renderer:    templates.NewRenderer("templates"),
 		RealtimeHub: realtime.NewHub(),
+		AIClient:    ai.NewClient(cfg.OpenAIAPIKey, cfg.OpenAIModel),
 	}
 
 	router := gin.Default()

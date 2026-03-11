@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"buildlab/internal/ai"
 	"buildlab/internal/config"
 	"buildlab/internal/database"
 	"buildlab/internal/realtime"
@@ -15,4 +16,5 @@ type Dependencies struct {
 	Store       *sessions.CookieStore
 	Renderer    templates.Renderer
 	RealtimeHub *realtime.Hub
+	AIClient    *ai.Client
 }

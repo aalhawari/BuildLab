@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"buildlab/internal/models"
 
@@ -135,7 +136,7 @@ func (db *DB) ListStudents(ctx context.Context) ([]models.User, error) {
 	return students, rows.Err()
 }
 
-func (db *DB) CreateProject(ctx context.Context, ownerID int64, name, description string) (int64, error) {
+func (db *DB) CreateProject(ctx context.Context, ownerID int64, name, description string, dueDate *time.Time) (int64, error) {
 	tx, err := db.Pool.Begin(ctx)
 	if err != nil {
 		return 0, err
@@ -144,16 +145,16 @@ func (db *DB) CreateProject(ctx context.Context, ownerID int64, name, descriptio
 
 	var projectID int64
 	if err := tx.QueryRow(ctx, `
-		INSERT INTO projects (name, description, owner_id, progress)
-		VALUES ($1, $2, $3, 0)
+		INSERT INTO projects (name, description, owner_id, progress, status, due_date)
+		VALUES ($1, $2, $3, 0, 'active', $4)
 		RETURNING id
-	`, name, description, ownerID).Scan(&projectID); err != nil {
+	`, name, description, ownerID, dueDate).Scan(&projectID); err != nil {
 		return 0, err
 	}
 
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO project_members (project_id, user_id)
-		VALUES ($1, $2)
+		INSERT INTO project_members (project_id, user_id, member_role)
+		VALUES ($1, $2, 'owner')
 	`, projectID, ownerID); err != nil {
 		return 0, err
 	}
@@ -165,18 +166,48 @@ func (db *DB) CreateProject(ctx context.Context, ownerID int64, name, descriptio
 	return projectID, nil
 }
 
-func (db *DB) AddProjectMember(ctx context.Context, projectID, userID int64) error {
+func (db *DB) UpdateProjectMeta(ctx context.Context, projectID int64, status string, dueDate *time.Time) error {
 	_, err := db.Pool.Exec(ctx, `
-		INSERT INTO project_members (project_id, user_id)
-		VALUES ($1, $2)
-		ON CONFLICT DO NOTHING
-	`, projectID, userID)
+		UPDATE projects
+		SET status = $2, due_date = $3
+		WHERE id = $1
+	`, projectID, status, dueDate)
+	return err
+}
+
+func (db *DB) AddProjectMember(ctx context.Context, projectID, userID int64, memberRole string) error {
+	_, err := db.Pool.Exec(ctx, `
+		INSERT INTO project_members (project_id, user_id, member_role)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (project_id, user_id)
+		DO UPDATE SET member_role = EXCLUDED.member_role
+	`, projectID, userID, memberRole)
+	return err
+}
+
+func (db *DB) GetProjectMember(ctx context.Context, projectID, userID int64) (models.ProjectMember, error) {
+	var member models.ProjectMember
+	err := db.Pool.QueryRow(ctx, `
+		SELECT pm.project_id, pm.user_id, u.email, pm.member_role
+		FROM project_members pm
+		JOIN users u ON u.id = pm.user_id
+		WHERE pm.project_id = $1 AND pm.user_id = $2
+	`, projectID, userID).Scan(&member.ProjectID, &member.UserID, &member.Email, &member.MemberRole)
+	return member, err
+}
+
+func (db *DB) UpdateProjectMemberRole(ctx context.Context, projectID, userID int64, memberRole string) error {
+	_, err := db.Pool.Exec(ctx, `
+		UPDATE project_members
+		SET member_role = $3
+		WHERE project_id = $1 AND user_id = $2
+	`, projectID, userID, memberRole)
 	return err
 }
 
 func (db *DB) ListProjectsForUser(ctx context.Context, userID int64, role string) ([]models.Project, error) {
 	query := `
-		SELECT DISTINCT p.id, p.name, p.description, p.owner_id, p.progress, p.created_at
+		SELECT DISTINCT p.id, p.name, p.description, p.owner_id, p.progress, p.status, p.due_date, p.created_at
 		FROM projects p
 		LEFT JOIN project_members pm ON pm.project_id = p.id
 		WHERE pm.user_id = $1
@@ -186,7 +217,7 @@ func (db *DB) ListProjectsForUser(ctx context.Context, userID int64, role string
 
 	if role == "admin" {
 		query = `
-			SELECT id, name, description, owner_id, progress, created_at
+			SELECT id, name, description, owner_id, progress, status, due_date, created_at
 			FROM projects
 			ORDER BY created_at DESC
 		`
@@ -202,7 +233,7 @@ func (db *DB) ListProjectsForUser(ctx context.Context, userID int64, role string
 	var projects []models.Project
 	for rows.Next() {
 		var project models.Project
-		if err := rows.Scan(&project.ID, &project.Name, &project.Description, &project.OwnerID, &project.Progress, &project.CreatedAt); err != nil {
+		if err := rows.Scan(&project.ID, &project.Name, &project.Description, &project.OwnerID, &project.Progress, &project.Status, &project.DueDate, &project.CreatedAt); err != nil {
 			return nil, err
 		}
 		projects = append(projects, project)
@@ -214,21 +245,25 @@ func (db *DB) ListProjectsForUser(ctx context.Context, userID int64, role string
 func (db *DB) GetProject(ctx context.Context, projectID, userID int64, role string) (models.Project, error) {
 	var project models.Project
 	err := db.Pool.QueryRow(ctx, `
-		SELECT DISTINCT p.id, p.name, p.description, p.owner_id, p.progress, p.created_at
+		SELECT DISTINCT p.id, p.name, p.description, p.owner_id, p.progress, p.status, p.due_date, p.created_at
 		FROM projects p
 		LEFT JOIN project_members pm ON pm.project_id = p.id
 		WHERE p.id = $1 AND (pm.user_id = $2 OR $3 = 'admin')
-	`, projectID, userID, role).Scan(&project.ID, &project.Name, &project.Description, &project.OwnerID, &project.Progress, &project.CreatedAt)
+	`, projectID, userID, role).Scan(&project.ID, &project.Name, &project.Description, &project.OwnerID, &project.Progress, &project.Status, &project.DueDate, &project.CreatedAt)
 	return project, err
 }
 
 func (db *DB) ListProjectMembers(ctx context.Context, projectID int64) ([]models.ProjectMember, error) {
 	rows, err := db.Pool.Query(ctx, `
-		SELECT pm.project_id, pm.user_id, u.email
+		SELECT pm.project_id, pm.user_id, u.email, pm.member_role
 		FROM project_members pm
 		JOIN users u ON u.id = pm.user_id
 		WHERE pm.project_id = $1
-		ORDER BY u.email
+		ORDER BY CASE pm.member_role
+			WHEN 'owner' THEN 1
+			WHEN 'manager' THEN 2
+			ELSE 3
+		END, u.email
 	`, projectID)
 	if err != nil {
 		return nil, err
@@ -238,7 +273,7 @@ func (db *DB) ListProjectMembers(ctx context.Context, projectID int64) ([]models
 	var members []models.ProjectMember
 	for rows.Next() {
 		var member models.ProjectMember
-		if err := rows.Scan(&member.ProjectID, &member.UserID, &member.Email); err != nil {
+		if err := rows.Scan(&member.ProjectID, &member.UserID, &member.Email, &member.MemberRole); err != nil {
 			return nil, err
 		}
 		members = append(members, member)
@@ -249,20 +284,21 @@ func (db *DB) ListProjectMembers(ctx context.Context, projectID int64) ([]models
 
 func (db *DB) CreateTask(ctx context.Context, projectID int64, title string) error {
 	_, err := db.Pool.Exec(ctx, `
-		INSERT INTO tasks (project_id, title, completed)
-		VALUES ($1, $2, false)
+		INSERT INTO tasks (project_id, title, status, completed)
+		VALUES ($1, $2, 'todo', false)
 	`, projectID, title)
 	return err
 }
 
-func (db *DB) ToggleTask(ctx context.Context, taskID int64, completed bool) error {
-	_, err := db.Pool.Exec(ctx, `UPDATE tasks SET completed = $2 WHERE id = $1`, taskID, completed)
+func (db *DB) UpdateTaskStatus(ctx context.Context, taskID int64, status string) error {
+	completed := status == "done"
+	_, err := db.Pool.Exec(ctx, `UPDATE tasks SET status = $2, completed = $3 WHERE id = $1`, taskID, status, completed)
 	return err
 }
 
 func (db *DB) ListTasks(ctx context.Context, projectID int64) ([]models.Task, error) {
 	rows, err := db.Pool.Query(ctx, `
-		SELECT id, project_id, title, completed, created_at
+		SELECT id, project_id, title, status, completed, created_at
 		FROM tasks
 		WHERE project_id = $1
 		ORDER BY created_at DESC
@@ -275,7 +311,7 @@ func (db *DB) ListTasks(ctx context.Context, projectID int64) ([]models.Task, er
 	var tasks []models.Task
 	for rows.Next() {
 		var task models.Task
-		if err := rows.Scan(&task.ID, &task.ProjectID, &task.Title, &task.Completed, &task.CreatedAt); err != nil {
+		if err := rows.Scan(&task.ID, &task.ProjectID, &task.Title, &task.Status, &task.Completed, &task.CreatedAt); err != nil {
 			return nil, err
 		}
 		tasks = append(tasks, task)
@@ -399,6 +435,64 @@ func (db *DB) GetFile(ctx context.Context, fileID int64) (models.FileRecord, err
 
 func (db *DB) DeleteFile(ctx context.Context, fileID int64) error {
 	_, err := db.Pool.Exec(ctx, `DELETE FROM files WHERE id = $1`, fileID)
+	return err
+}
+
+func (db *DB) CreateNotification(ctx context.Context, userID int64, title, body, link string) error {
+	_, err := db.Pool.Exec(ctx, `
+		INSERT INTO notifications (user_id, title, body, link)
+		VALUES ($1, $2, $3, $4)
+	`, userID, title, body, link)
+	return err
+}
+
+func (db *DB) NotifyProjectMembers(ctx context.Context, projectID, actorID int64, title, body, link string) error {
+	rows, err := db.Pool.Query(ctx, `SELECT user_id FROM project_members WHERE project_id = $1 AND user_id <> $2`, projectID, actorID)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var userID int64
+		if err := rows.Scan(&userID); err != nil {
+			return err
+		}
+		if err := db.CreateNotification(ctx, userID, title, body, link); err != nil {
+			return err
+		}
+	}
+
+	return rows.Err()
+}
+
+func (db *DB) ListNotifications(ctx context.Context, userID int64, limit int) ([]models.Notification, error) {
+	rows, err := db.Pool.Query(ctx, `
+		SELECT id, user_id, title, body, link, read, created_at
+		FROM notifications
+		WHERE user_id = $1
+		ORDER BY created_at DESC
+		LIMIT $2
+	`, userID, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var notifications []models.Notification
+	for rows.Next() {
+		var notification models.Notification
+		if err := rows.Scan(&notification.ID, &notification.UserID, &notification.Title, &notification.Body, &notification.Link, &notification.Read, &notification.CreatedAt); err != nil {
+			return nil, err
+		}
+		notifications = append(notifications, notification)
+	}
+
+	return notifications, rows.Err()
+}
+
+func (db *DB) MarkNotificationsRead(ctx context.Context, userID int64) error {
+	_, err := db.Pool.Exec(ctx, `UPDATE notifications SET read = true WHERE user_id = $1`, userID)
 	return err
 }
 

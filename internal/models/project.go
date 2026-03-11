@@ -8,19 +8,23 @@ type Project struct {
 	Description string
 	OwnerID     int64
 	Progress    int
+	Status      string
+	DueDate     *time.Time
 	CreatedAt   time.Time
 }
 
 type ProjectMember struct {
-	ProjectID int64
-	UserID    int64
-	Email     string
+	ProjectID  int64
+	UserID     int64
+	Email      string
+	MemberRole string
 }
 
 type Task struct {
 	ID        int64
 	ProjectID int64
 	Title     string
+	Status    string
 	Completed bool
 	CreatedAt time.Time
 }
@@ -62,5 +66,15 @@ type ProjectUpdate struct {
 	UserID    int64
 	Email     string
 	Content   string
+	CreatedAt time.Time
+}
+
+type Notification struct {
+	ID        int64
+	UserID    int64
+	Title     string
+	Body      string
+	Link      string
+	Read      bool
 	CreatedAt time.Time
 }

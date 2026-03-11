@@ -20,10 +20,13 @@ func Register(router *gin.Engine, deps handlers.Dependencies) {
 	{
 		auth.POST("/logout", handlers.Logout(deps))
 		auth.GET("/dashboard", handlers.ShowDashboard(deps))
+		auth.POST("/dashboard/notifications/read", handlers.MarkNotificationsRead(deps))
 		auth.POST("/account/change-password", handlers.ChangePassword(deps))
 		auth.POST("/projects", handlers.CreateProject(deps))
 		auth.GET("/projects/:id", handlers.ShowProject(deps))
 		auth.POST("/projects/:id/invite", handlers.InviteMember(deps))
+		auth.POST("/projects/:id/settings", handlers.UpdateProjectSettings(deps))
+		auth.POST("/projects/:id/members/:userId/role", handlers.UpdateMemberRole(deps))
 		auth.POST("/projects/:id/tasks", handlers.CreateTask(deps))
 		auth.POST("/projects/:id/tasks/:taskId/toggle", handlers.ToggleTask(deps))
 		auth.POST("/projects/:id/progress", handlers.UpdateProgress(deps))
@@ -31,6 +34,8 @@ func Register(router *gin.Engine, deps handlers.Dependencies) {
 		auth.POST("/projects/:id/updates", handlers.AddUpdate(deps))
 		auth.GET("/projects/:id/upload", handlers.ShowUpload(deps))
 		auth.POST("/projects/:id/upload", handlers.UploadFile(deps))
+		auth.POST("/projects/:id/ai/chat", handlers.AIChat(deps))
+		auth.GET("/projects/:id/ai/insights", handlers.AIInsights(deps))
 		auth.POST("/files/:fileId/delete", handlers.DeleteFile(deps))
 		auth.GET("/projects/:id/socket", handlers.ProjectSocket(deps))
 	}

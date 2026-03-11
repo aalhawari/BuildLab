@@ -18,6 +18,10 @@ services:
         value: uploads
       - key: MAX_UPLOAD_SIZE
         value: "52428800"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
       - key: DATABASE_URL
         fromDatabase:
           name: buildlab-db

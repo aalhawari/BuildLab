@@ -17,6 +17,11 @@ func ProjectSocket(deps Dependencies) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := getSessionUser(c)
 		projectID, _ := strconv.ParseInt(c.Param("id"), 10, 64)
+		if _, err := deps.DB.GetProject(c.Request.Context(), projectID, user.ID, user.Role); err != nil {
+			c.Status(403)
+			return
+		}
+
 		client, err := deps.RealtimeHub.Serve(c, projectID)
 		if err != nil {
 			return
