@@ -3,7 +3,7 @@ services:
     name: buildlab
     runtime: go
     plan: free
-    buildCommand: go build -tags netgo -ldflags "-s -w" -o app ./cmd/server
+    buildCommand: go mod tidy && go build -tags netgo -ldflags "-s -w" -o app ./cmd/server
     startCommand: ./app
     envVars:
       - key: SESSION_SECRET
